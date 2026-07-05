@@ -1,0 +1,98 @@
+{
+  "info": {
+    "name": "AgentMesh",
+    "description": "GraphQL API for AgentMesh — LLM agent orchestration & tool execution. Set the `baseUrl` and `token` collection variables. Mutations require a bearer token with the `runs:write` scope; queries require `runs:read`.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://127.0.0.1:8080" },
+    { "key": "token", "value": "" }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+  },
+  "item": [
+    {
+      "name": "Query — apiVersion, tools, breakerState",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": { "raw": "{{baseUrl}}/graphql", "host": ["{{baseUrl}}"], "path": ["graphql"] },
+        "body": {
+          "mode": "graphql",
+          "graphql": {
+            "query": "query Health {\n  apiVersion\n  breakerState\n  tools {\n    name\n    description\n  }\n}",
+            "variables": ""
+          }
+        }
+      }
+    },
+    {
+      "name": "Mutation — startRun",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": { "raw": "{{baseUrl}}/graphql", "host": ["{{baseUrl}}"], "path": ["graphql"] },
+        "body": {
+          "mode": "graphql",
+          "graphql": {
+            "query": "mutation Start($input: StartRunInput!) {\n  startRun(input: $input) {\n    id\n    status\n    stepCount\n    answer\n    steps {\n      index\n      kind\n      thought\n      tool\n      outcome\n    }\n  }\n}",
+            "variables": "{\n  \"input\": {\n    \"tenant\": \"acme\",\n    \"goal\": \"Find and summarize information about Rust async runtimes\"\n  }\n}"
+          }
+        }
+      }
+    },
+    {
+      "name": "Query — run by id",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": { "raw": "{{baseUrl}}/graphql", "host": ["{{baseUrl}}"], "path": ["graphql"] },
+        "body": {
+          "mode": "graphql",
+          "graphql": {
+            "query": "query Run($id: String!) {\n  run(id: $id) {\n    id\n    status\n    answer\n    error\n    createdAt\n  }\n}",
+            "variables": "{\n  \"id\": \"00000000-0000-0000-0000-000000000000\"\n}"
+          }
+        }
+      }
+    },
+    {
+      "name": "Query — recent runs",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": { "raw": "{{baseUrl}}/graphql", "host": ["{{baseUrl}}"], "path": ["graphql"] },
+        "body": {
+          "mode": "graphql",
+          "graphql": {
+            "query": "query Runs($tenant: String, $limit: Int!) {\n  runs(tenant: $tenant, limit: $limit) {\n    id\n    status\n    stepCount\n    createdAt\n  }\n}",
+            "variables": "{\n  \"tenant\": \"acme\",\n  \"limit\": 20\n}"
+          }
+        }
+      }
+    },
+    {
+      "name": "Health — liveness",
+      "request": {
+        "method": "GET",
+        "url": { "raw": "{{baseUrl}}/health/live", "host": ["{{baseUrl}}"], "path": ["health", "live"] }
+      }
+    },
+    {
+      "name": "Health — readiness",
+      "request": {
+        "method": "GET",
+        "url": { "raw": "{{baseUrl}}/health/ready", "host": ["{{baseUrl}}"], "path": ["health", "ready"] }
+      }
+    },
+    {
+      "name": "Metrics (Prometheus)",
+      "request": {
+        "method": "GET",
+        "url": { "raw": "{{baseUrl}}/metrics", "host": ["{{baseUrl}}"], "path": ["metrics"] }
+      }
+    }
+  ]
+}

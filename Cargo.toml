@@ -1,0 +1,88 @@
+# AgentMesh — an LLM agent-orchestration & tool-execution backend.
+#
+# A hexagonal Cargo workspace: a durable, event-sourced agent run loop (plan ->
+# call tool -> observe -> repeat) with a typed MCP-style tool registry, resilience
+# on every model/tool boundary, a generative-AI planner with graceful fallback,
+# Postgres persistence (partitioned), and a resilient, observable GraphQL API.
+[workspace]
+resolver = "2"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+license = "MIT"
+repository = "https://github.com/ABHIJEET-MUNESHWAR/AgentMesh"
+
+[workspace.dependencies]
+# async runtime
+tokio = { version = "1", features = ["full"] }
+tokio-util = "0.7"
+tokio-stream = { version = "0.1", features = ["sync"] }
+futures = "0.3"
+async-trait = "0.1"
+
+# serialization
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+# errors
+thiserror = "1"
+anyhow = "1"
+
+# graphql + web
+async-graphql = { version = "7", features = ["chrono"] }
+async-graphql-axum = "7"
+axum = { version = "0.8", features = ["macros", "ws"] }
+tower = "0.5"
+tower-http = { version = "0.6", features = ["timeout", "trace", "cors"] }
+
+# database
+sqlx = { version = "0.8", features = ["runtime-tokio", "tls-rustls", "postgres", "chrono", "uuid"] }
+
+# parallelism
+rayon = "1"
+dashmap = "6"
+parking_lot = "0.12"
+
+# rate limiting
+governor = "0.6"
+
+# config / cli
+clap = { version = "4", features = ["derive", "env"] }
+dotenvy = "0.15"
+
+# observability
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["json", "env-filter"] }
+metrics = "0.23"
+metrics-exporter-prometheus = "0.15"
+
+# ai / http client
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+
+# time / ids / auth
+chrono = { version = "0.4", features = ["serde"] }
+uuid = { version = "1", features = ["v4", "serde"] }
+jsonwebtoken = "9"
+
+# testing / bench
+mockall = "0.13"
+proptest = "1"
+criterion = { version = "0.5", features = ["async_tokio"] }
+
+# internal crates
+agentmesh-types = { path = "crates/agentmesh-types" }
+agentmesh-resilience = { path = "crates/agentmesh-resilience" }
+agentmesh-core = { path = "crates/agentmesh-core" }
+agentmesh-ai = { path = "crates/agentmesh-ai" }
+agentmesh-infra = { path = "crates/agentmesh-infra" }
+agentmesh-api = { path = "crates/agentmesh-api" }
+[profile.release]
+lto = "thin"
+codegen-units = 1
+
+[profile.bench]
+debug = true
+strip = false

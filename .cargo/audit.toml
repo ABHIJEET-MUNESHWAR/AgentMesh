@@ -1,0 +1,6 @@
+# RUSTSEC-2023-0071 (rsa "Marvin Attack" timing sidechannel) has no upstream fix.
+# `rsa` is a Cargo.lock-only phantom entry pulled via sqlx's OPTIONAL sqlx-mysql
+# driver, which AgentMesh never compiles (Postgres-only). `cargo tree -i rsa
+# --all-features` yields nothing. Re-audit if a fixed rsa ships or MySQL is enabled.
+[advisories]
+ignore = ["RUSTSEC-2023-0071"]

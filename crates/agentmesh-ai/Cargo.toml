@@ -1,0 +1,25 @@
+[package]
+name = "agentmesh-ai"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[features]
+default = []
+# Enables the LLM-backed planner (network). Without it, the heuristic planner
+# is always used. The LLM planner degrades to a safe finish on any failure.
+llm = ["dep:reqwest"]
+
+[dependencies]
+agentmesh-types = { workspace = true }
+agentmesh-core = { workspace = true }
+agentmesh-resilience = { workspace = true }
+async-trait = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+tracing = { workspace = true }
+reqwest = { workspace = true, optional = true }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }

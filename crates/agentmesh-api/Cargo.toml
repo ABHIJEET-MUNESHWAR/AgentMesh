@@ -1,0 +1,24 @@
+[package]
+name = "agentmesh-api"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+agentmesh-types = { workspace = true }
+agentmesh-core = { workspace = true }
+async-graphql = { workspace = true }
+async-trait = { workspace = true }
+futures = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+chrono = { workspace = true }
+thiserror = { workspace = true }
+jsonwebtoken = { workspace = true }
+
+[dev-dependencies]
+agentmesh-ai = { workspace = true }
+agentmesh-infra = { workspace = true }
+agentmesh-resilience = { workspace = true }
+tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }

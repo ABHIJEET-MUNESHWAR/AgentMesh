@@ -1,0 +1,57 @@
+# AgentMesh local stack. Profiles let you opt into Postgres and Prometheus.
+#
+#   docker compose up agentmesh                       # node only (in-memory)
+#   docker compose --profile db up                    # node + Postgres
+#   docker compose --profile db --profile obs up       # + Prometheus
+
+services:
+  agentmesh:
+    build: .
+    image: agentmesh:latest
+    ports:
+      - "8080:8080"
+    environment:
+      AGENTMESH_HOST: 0.0.0.0
+      AGENTMESH_PORT: "8080"
+      AGENTMESH_AUTH_SECRET: ${AGENTMESH_AUTH_SECRET:-dev-insecure-secret-change-me}
+      RUST_LOG: info,agentmesh=debug
+    command: ["serve"]
+
+  agentmesh-db:
+    extends:
+      service: agentmesh
+    profiles: ["db"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://agentmesh:agentmesh@postgres:5432/agentmesh
+    command: ["serve"]
+
+  postgres:
+    image: postgres:16-alpine
+    profiles: ["db"]
+    environment:
+      POSTGRES_USER: agentmesh
+      POSTGRES_PASSWORD: agentmesh
+      POSTGRES_DB: agentmesh
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U agentmesh"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  prometheus:
+    image: prom/prometheus:latest
+    profiles: ["obs"]
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+
+volumes:
+  pgdata:

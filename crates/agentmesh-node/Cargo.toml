@@ -1,0 +1,52 @@
+[package]
+name = "agentmesh-node"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "agentmesh"
+path = "src/main.rs"
+
+[[bench]]
+name = "run_bench"
+harness = false
+
+[features]
+default = []
+# Enable the LLM planner backend.
+llm = ["agentmesh-ai/llm"]
+# Enable the partitioned Postgres run store.
+postgres = ["agentmesh-infra/postgres"]
+
+[dependencies]
+agentmesh-types = { workspace = true }
+agentmesh-resilience = { workspace = true }
+agentmesh-core = { workspace = true }
+agentmesh-ai = { workspace = true }
+agentmesh-infra = { workspace = true }
+agentmesh-api = { workspace = true }
+
+tokio = { workspace = true }
+axum = { workspace = true }
+async-graphql = { workspace = true }
+async-graphql-axum = { workspace = true }
+tower = { workspace = true }
+tower-http = { workspace = true }
+futures = { workspace = true }
+
+clap = { workspace = true }
+dotenvy = { workspace = true }
+anyhow = { workspace = true }
+serde_json = { workspace = true }
+
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }
+metrics = { workspace = true }
+metrics-exporter-prometheus = { workspace = true }
+
+[dev-dependencies]
+criterion = { workspace = true }
+tower = { workspace = true }
+tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
